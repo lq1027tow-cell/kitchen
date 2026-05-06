@@ -1,0 +1,146 @@
+<?php
+function calculateCartTotal(array $cart): float {
+    $total = 0.0;
+
+    foreach ($cart as $item) {
+        $price = isset($item['price']) ? (float)$item['price'] : 0.0;
+        $quantity = isset($item['quantity']) ? (int)$item['quantity'] : 0;
+        $total += $price * $quantity;
+    }
+
+    return $total;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kitchen Staff Dashboard</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 20px;
+    }
+    .ticket {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      width: 250px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .ticket h3 {
+      margin: 0 0 10px;
+    }
+    button {
+      background: red;
+      color: white;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 5px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Kitchen Staff Dashboard</h1>
+
+<div class="container" id="orderContainer"></div>
+
+<script>
+  let orders = [
+    {
+      id: 101,
+      table: 5,
+      price: 25.50,
+      items: ["Fried Rice x1", "Chicken Chop x2"]
+    },
+    {
+      id: 102,
+      table: "",
+      price: 12.00,
+      items: ["Burger x1", "Fries x1"]
+    }
+  ];
+
+  function displayOrders() {
+    let container = document.getElementById("orderContainer");
+    container.innerHTML = "";
+
+    orders.forEach((order, index) => {
+      let ticket = document.createElement("div");
+      ticket.className = "ticket";
+
+      ticket.innerHTML = `
+        <h3>Order #${order.id}</h3>
+        <p><strong>Table:</strong> ${order.table || "Takeaway"}</p>
+        <p><strong>Total:</strong> RM ${order.price}</p>
+        <p><strong>Items:</strong></p>
+        <ul>
+          ${order.items.map(item => `<li>${item}</li>`).join("")}
+        </ul>
+        <button onclick="deleteOrder(${index})">Delete</button>
+      `;
+
+      container.appendChild(ticket);
+    });
+  }
+
+  function deleteOrder(index) {
+    orders.splice(index, 1);
+    displayOrders();
+  }
+
+  displayOrders();
+</script>
+
+</body>
+</html>
+<div class="menu-item">
+  <h3>Chicken Chop</h3>
+  <p>Delicious fried chicken</p>
+  <p>Price: RM10</p>
+
+  <input type="number" placeholder="Quantity">
+  <input type="text" placeholder="Remarks">
+
+  <button>Add to Cart</button>
+</div>
+<script>
+
+</script>
+function viewCart() {
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let table = document.getElementById("cartTable");
+  table.innerHTML = "";
+
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    let lineTotal = item.price * item.quantity;
+    total += lineTotal;
+
+    table.innerHTML += `
+      <tr>
+        <td>${item.name}</td>
+        <td>RM${item.price}</td>
+        <td>${item.quantity}</td>
+        <td>${item.remark || "-"}</td>
+        <td>RM${lineTotal}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("totalPrice").innerText = "RM " + total;
+}

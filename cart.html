@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cart</title>
+</head>
+
+<body onload="viewCart()">
+
+<h2>🛒 Your Cart</h2>
+
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Price</th>
+      <th>Quantity</th>
+      <th>Remark</th>
+      <th>Line Total</th>
+    </tr>
+  </thead>
+  <tbody id="cartTable"></tbody>
+</table>
+
+<br>
+
+
+<h3>Total Price: <span id="totalPrice">RM 0</span></h3>
+
+<br>
+
+<input type="text" id="tableNumber" placeholder="Enter Table Number">
+
+<br><br>
+
+<button onclick="backToMenu()">⬅ Back to Menu</button>
+<button onclick="checkout()">✅ Proceed to Checkout</button>
+
+<script>
+
+function viewCart() {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let table = document.getElementById("cartTable");
+
+  let total = 0;
+  table.innerHTML = "";
+
+  cart.forEach(item => {
+    let lineTotal = item.price * item.quantity;
+    total += lineTotal;
+
+    table.innerHTML += `
+      <tr>
+        <td>${item.name}</td>
+        <td>RM${item.price}</td>
+        <td>${item.quantity}</td>
+        <td>${item.remark || "-"}</td>
+        <td>RM${lineTotal}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("totalPrice").innerText = "RM " + total;
+}
+
+function backToMenu() {
+  window.location.href = "menu.html";
+}
+
+function checkout() {
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let tableNumber = document.getElementById("tableNumber").value;
+
+  if (cart.length === 0) {
+    alert("Cart is empty!");
+    return;
+  }
+
+  if (tableNumber === "") {
+    alert("Please enter table number!");
+    return;
+  }
+
+  let order = {
+    table: tableNumber,
+    items: cart,
+    total: document.getElementById("totalPrice").innerText,
+    time: new Date().toLocaleString()
+  };
+
+  console.log("Order sent to Kitchen Dashboard:", order);
+
+  alert("Order sent to kitchen!");
+
+  localStorage.removeItem("cart");
+
+  window.location.href = "menu.html";
+}
+
+</script>
+
+</body>
+</html>
