@@ -1,3 +1,24 @@
+<?php 
+include 'db.php';
+
+// Calculate total revenue
+$revenue_sql = "SELECT SUM(price * stock_quantity) as total_revenue FROM menu_items";
+$revenue_result = $conn->query($revenue_sql);
+$total_revenue = 0;
+if ($revenue_result && $row = $revenue_result->fetch_assoc()) {
+    $total_revenue = $row['total_revenue'] ?? 0;
+}
+
+// Fetch all menu items
+$sql = "SELECT * FROM menu_items ORDER BY id DESC";
+$result = $conn->query($sql);
+$items = [];
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $items[] = $row;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,7 +114,7 @@
         
         
         <div class="revenue-section">
-            Total Revenue: $ 1,350.00
+            Total Revenue: $ <?php echo number_format($total_revenue, 2); ?>
         </div>
 
         
@@ -110,45 +131,38 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>7</td>
-                        <td>Unknown (??)</td>
-                        <td>30 units</td>
-                        <td>$15.00</td>
-                        <td><button class="btn-delete">Delete</button></td>
-                    </tr>
-                    <tr>
-                        <td>8</td>
-                        <td>Lemon Ice</td>
-                        <td>30 units</td>
-                        <td>$15.00</td>
-                        <td><button class="btn-delete">Delete</button></td>
-                    </tr>
-                    <tr>
-                        <td>9</td>
-                        <td>Egg</td>
-                        <td>30 units</td>
-                        <td>$1.00</td>
-                        <td><button class="btn-delete">Delete</button></td>
-                    </tr>
-                    <tr>
-                        <td>10</td>
-                        <td>Burger</td>
-                        <td>100 units</td>
-                        <td>$8.00</td>
-                        <td><button class="btn-delete">Delete</button></td>
-                    </tr>
-                    <tr>
-                        <td>11</td>
-                        <td>Chicken (ch)</td>
-                        <td class="out-of-stock">0 units</td>
-                        <td>$0.00</td>
-                        <td>--</td>
-                    </tr>
+                    <?php 
+                    if (!empty($items)) {
+                        foreach ($items as $item) {
+                            $stock_class = $item['stock_quantity'] <= 0 ? 'out-of-stock' : '';
+                            echo "<tr>";
+                            echo "<td>" . $item['id'] . "</td>";
+                            echo "<td>" . htmlspecialchars($item['item_name']) . "</td>";
+                            echo "<td class='" . $stock_class . "'>" . $item['stock_quantity'] . " units</td>";
+                            echo "<td>$" . number_format($item['price'], 2) . "</td>";
+                            echo "<td><button class='btn-delete' onclick='deleteItem(" . $item['id'] . ")'>Delete</button></td>";
+                            echo "</tr>";
+                        }
+                    } else {
+                        echo "<tr><td colspan='5' style='text-align: center;'>No items found</td></tr>";
+                    }
+                    ?>
                 </tbody>
             </table>
         </div>
     </div>
+
+    <script>
+        function deleteItem(id) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                window.location.href = 'delete_item.php?id=' + id;
+            }
+        }
+    </script>
+
+<?php 
+$conn->close();
+?>
 
 </body>
 </html>
